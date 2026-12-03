@@ -51,6 +51,69 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm run build
 ```
 
+### Prepare Images Locally
+
+Install Pillow in your local Python environment, then run these commands from
+the repository root. No image processing runs in the browser or during the
+Next.js build.
+
+```bash
+python -m pip install Pillow
+
+# Paper preset is the default: widths 320/640, quality 80.
+python script/img_process.py -i public/papers
+
+# Background preset: widths 640/1280/1920, quality 80.
+python script/img_process.py -i public/background --preset background
+
+# Avatar preset: widths 160/320, quality 80; preserves aspect ratio.
+python script/img_process.py -i public/avatar --preset avatar
+
+# Preview every output name without writing files.
+python script/img_process.py -i public/papers --dry-run
+
+# Process a single file, or send its outputs to another directory.
+python script/img_process.py -i figure.png -o converted --widths 320 640
+
+# Explicit values override the selected preset.
+python script/img_process.py -i avatar.png --preset avatar --widths 200 400 -q 85
+```
+
+The `-wN` suffix means **maximum width N**, preserving aspect ratio without
+enlarging small images. Directory scans ignore existing WebP files and generated
+`-wN` inputs, so rerunning the command does not convert its own output. A legacy
+WebP can be processed explicitly to generate variants while keeping its original
+bytes unchanged:
+
+```bash
+python script/img_process.py -i "public/papers/TMM-2026-Xiao Liu.webp"
+```
+
+PNG transparency is preserved in WebP. Two sources with the same filename stem
+(for example `paper.png` and `paper.jpg`) cause a conflict error before outputs
+are written; rename them or process into separate directories. Commit the
+generated WebP files so GitHub Pages can serve them directly. Replacing an image
+requires regenerating its variants; use a new versioned filename when a new URL
+is needed to avoid stale caches.
+
+The pages use `app/components/ResponsiveImage.tsx` to select the `-wN.webp` files
+through `<picture>` media conditions. Because small images are not enlarged,
+these suffixes are width limits rather than guaranteed pixel widths in
+`320w`/`640w` descriptors. Keep the readable original WebP path in publication
+records; the component derives the variant paths. Generate and commit the
+required variants before publishing. Missing thumbnails show a placeholder when
+the publication has no `image` value.
+
+Local PNG/JPG/JPEG sources, Python caches, virtual environments, and local
+verification artifacts are ignored by Git. WebP originals and variants remain
+versioned. Source images that were already tracked remain tracked.
+
+Run the image utility tests with:
+
+```bash
+python -B -m unittest discover -s script -p test_img_process.py -v
+```
+
 ## Deployment
 
 This project is configured for static export and deployment to `https://<username>.github.io/`.
@@ -88,6 +151,20 @@ Edit `app/page.tsx` to update:
 - Education history
 - Academic service
 
+Content lists are maintained independently. Update the curated homepage arrays
+in `app/page.tsx`, and update each full detail list separately:
+
+| Content | Homepage array | Detail file and array |
+| --- | --- | --- |
+| News | `news` | `app/news/page.tsx`: `allNews` |
+| Honors | `honors` | `app/honors/page.tsx`: `allHonors` |
+| Publications | `publications` | `app/publications/page.tsx`: `allPublications` |
+| Academic service | `communications` | `app/service/page.tsx`: `allServices` |
+
+Changing one list does not update the other. The homepage selection is manual;
+it is not automatically derived from the detail lists. Citation text used by
+both publication views currently comes from `app/publicationCitations.ts`.
+
 ### Styling
 
 Modify `tailwind.config.ts` to customize:
@@ -98,7 +175,11 @@ Modify `tailwind.config.ts` to customize:
 
 ### Components
 
-All components are located in `app/page.tsx`. You can extract them into separate files in a `components/` directory for better organization.
+Homepage data, configuration, and static sections remain in `app/page.tsx`.
+Interactive navigation, the background carousel, filtering, citation controls,
+and shared image/publication rendering live in `app/components/`. Shared
+publication types live in `app/types/publication.ts`; each page still owns its
+content arrays independently.
 
 ## Project Structure
 

@@ -1,46 +1,14 @@
-'use client'
+import type { Publication } from './types/publication'
+import { Award, BookOpen, Calendar, ChevronDown, ExternalLink, GraduationCap, Github, Mail, MapPin, Newspaper, Twitter, User, Users } from 'lucide-react'
+import Navbar from './components/Navbar'
+import HeroCarousel from './components/HeroCarousel'
+import ResponsiveImage from './components/ResponsiveImage'
+import PublicationCard from './components/PublicationCard'
+import PublicationFilter from './components/PublicationFilter'
+import VisitCounter from './components/VisitCounter'
 
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import Script from 'next/script'
-import {
-  User,
-  Newspaper,
-  BookOpen,
-  Award,
-  GraduationCap,
-  Users,
-  Mail,
-  Github,
-  MapPin,
-  Calendar,
-  ExternalLink,
-  Download,
-  ChevronRight,
-  Sparkles,
-  Code,
-  Cpu,
-  Brain,
-  Zap,
-  ChevronDown,
-  Menu,
-  X,
-  Twitter,
-} from 'lucide-react'
-import Image from 'next/image'
-import CiteButton from './components/CiteButton'
-import { publicationCitations } from './publicationCitations'
+// Homepage selections are maintained here independently of the detail pages.
 
-const navItems = [
-  { name: 'Profile', icon: User, href: '#profile' },
-  { name: 'News', icon: Newspaper, href: '#news' },
-  { name: 'Publications', icon: BookOpen, href: '#publications' },
-  { name: 'Honors', icon: Award, href: '#honors' },
-  { name: 'Communications', icon: Users, href: '#communications' },
-  { name: 'Education', icon: GraduationCap, href: '#education' },
-]
-
-// Social media links configuration
 const socialLinks = [
   { icon: Github, href: 'https://github.com/liux520', label: 'GitHub', color: 'hover:bg-gray-800' },
   { icon: GraduationCap, href: 'https://scholar.google.com/citations?user=p6UJEDkAAAAJ&hl=zh-CN', label: 'Google Scholar', color: 'hover:bg-blue-600' },
@@ -48,7 +16,6 @@ const socialLinks = [
   { icon: Mail, href: 'mailto:liuxmail1220@gmail.com', label: 'Email', color: 'hover:bg-primary-500' },
 ]
 
-// Navigation links configuration - set enabled to false to disable jumping to detail pages
 const navLinksConfig = {
   news: { enabled: false },        // View all news -> /news
   publications: { enabled: true }, // View All Publications -> /publications
@@ -56,8 +23,6 @@ const navLinksConfig = {
   service: { enabled: false },    // View More Academic Service & Communications -> /service
 } as const
 
-// publication award talk grant
-// January February March April May June July August September October November December
 const news = [
   {
     date: 'October 2026',
@@ -132,24 +97,6 @@ const news = [
   // }
 ]
 
-interface Publication {
-  title: string
-  authors: string
-  venue: string
-  year: string
-  type: 'journal' | 'conference'
-  award?: string
-  impactFactor?: number | string
-  ccfRank?: 'A' | 'B' | 'C'
-  image?: string
-  showCite?: boolean
-  links: {
-    pdf?: string
-    code?: string
-    project?: string
-  }
-}
-
 const publications: Publication[] = [
     {
     title: 'Progressive Supervision with Disentangled Learning and Density-Aware for Image Dehazing from Unpaired Clean and Hazy Images',
@@ -160,7 +107,7 @@ const publications: Publication[] = [
     showCite: true, // Set to false to hide the Cite button
     impactFactor: 9.9,
     // award: 'most',
-    image: 'papers/TMM-2026-Xiao Liu.webp',
+    image: '/papers/TMM-2026-Xiao Liu.webp',
     links: { pdf: 'https://github.com/liux520/PSUID', code: 'https://github.com/liux520/PSUID' },
   },
   {
@@ -172,7 +119,7 @@ const publications: Publication[] = [
     showCite: true, // Set to false to hide the Cite button
     impactFactor: 20.0,
     // award: 'most',
-    image: 'papers/TPAMI-2025-Xiao Liu.webp',
+    image: '/papers/TPAMI-2025-Xiao Liu.webp',
     links: { pdf: 'https://www.sciencedirect.com/science/article/abs/pii/S095070512501682X', code: 'https://github.com/liux520/D2S-RSG-SSD' },
   },
   {
@@ -183,7 +130,7 @@ const publications: Publication[] = [
     type: 'journal',
     impactFactor: 7.6,
     // award: 'most',
-    image: 'papers/KBS-2025-Xiao Liu.webp',
+    image: '/papers/KBS-2025-Xiao Liu.webp',
     links: { pdf: 'https://www.sciencedirect.com/science/article/abs/pii/S095070512501682X' },
   },
   {
@@ -193,7 +140,7 @@ const publications: Publication[] = [
     year: '2024',
     type: 'journal',
     impactFactor: 9.9,
-    image: 'papers/TII-2025-Xiao Liu.webp', // Add your paper thumbnail image
+    image: '/papers/TII-2025-Xiao Liu.webp', // Add your paper thumbnail image
     links: { pdf: 'https://ieeexplore.ieee.org/abstract/document/10949639', code: 'https://github.com/liux520/TSCN' },
   },
   {
@@ -203,7 +150,7 @@ const publications: Publication[] = [
     year: '2024',
     type: 'journal',
     impactFactor: 8.9,
-    image: 'papers/TNNLS-2025-Xiao Liu.webp', // Add your paper thumbnail image
+    image: '/papers/TNNLS-2025-Xiao Liu.webp', // Add your paper thumbnail image
     links: { pdf: 'https://ieeexplore.ieee.org/abstract/document/11048715', code: 'https://github.com/liux520/GBPGNet' },
   },
   {
@@ -213,7 +160,6 @@ const publications: Publication[] = [
     year: '2024',
     type: 'journal',
     impactFactor: 6.9,
-    image: 'papers/paper1.webp', // Add your paper thumbnail image
     links: { pdf: 'https://www.sciencedirect.com/science/article/pii/S0306457325003218', code: 'https://github.com/xfwang23/DSRIR' },
   },
   {
@@ -223,7 +169,6 @@ const publications: Publication[] = [
     year: '2024',
     type: 'journal',
     impactFactor: 14.3,
-    image: 'papers/paper1.webp', // Add your paper thumbnail image
     links: { pdf: 'https://ieeexplore.ieee.org/document/10636782', code: 'https://github.com/xfwang23/RDMNet' },
   },
   {
@@ -233,7 +178,7 @@ const publications: Publication[] = [
     year: '2023',
     type: 'conference',
     ccfRank: 'A',
-    image: 'papers/ACMMM-2023-Xiao Liu.webp', // Add your paper thumbnail image
+    image: '/papers/ACMMM-2023-Xiao Liu.webp', // Add your paper thumbnail image
     links: { pdf: 'https://dl.acm.org/doi/abs/10.1145/3581783.3611848', code: 'https://github.com/liux520/PMSDSEN' },
   },
   {
@@ -243,7 +188,7 @@ const publications: Publication[] = [
     year: '2023',
     type: 'conference',
     ccfRank: 'B',
-    image: 'papers/ECAI-2023-Xiao Liu.webp', // Add your paper thumbnail image
+    image: '/papers/ECAI-2023-Xiao Liu.webp', // Add your paper thumbnail image
     links: { pdf: 'https://ebooks.iospress.nl/doi/10.3233/FAIA230435', code: 'https://github.com/liux520/EIMN' },
   },
   {
@@ -253,7 +198,7 @@ const publications: Publication[] = [
     year: '2023',
     type: 'conference',
     ccfRank: 'A',
-    image: 'papers/ICCV-2023-Yizhong Pan.webp', // Add your paper thumbnail image
+    image: '/papers/ICCV-2023-Yizhong Pan.webp', // Add your paper thumbnail image
     links: { pdf: 'https://openaccess.thecvf.com/content/ICCV2023/html/Pan_Random_Sub-Samples_Generation_for_Self-Supervised_Real_Image_Denoising_ICCV_2023_paper.html', code: 'https://github.com/p1y2z3/SDAP'},
   },
   {
@@ -263,7 +208,7 @@ const publications: Publication[] = [
     year: '2023',
     type: 'journal',
     impactFactor: 9.9,
-    image: 'papers/TII-2022-Jie Huang.webp', // Add your paper thumbnail image
+    image: '/papers/TII-2022-Jie Huang.webp', // Add your paper thumbnail image
     links: { pdf: 'https://ieeexplore.ieee.org/document/9969152', code: 'https://github.com/chaoren88/CasaPuNet' },
   },
   {
@@ -273,12 +218,11 @@ const publications: Publication[] = [
     year: '2023',
     type: 'conference',
     ccfRank: 'A',
-    image: 'papers/ICCV-2023-Xin Lin.webp', // Add your paper thumbnail image
+    image: '/papers/ICCV-2023-Xin Lin.webp', // Add your paper thumbnail image
     links: { pdf: 'https://openaccess.thecvf.com/content/ICCV2023/html/Lin_Unsupervised_Image_Denoising_in_Real-World_Scenarios_via_Self-Collaboration_Parallel_Generative_ICCV_2023_paper.html', code: 'https://github.com/linxin0/SCPGabNet' },
   },
 ]
 
-// award | grant | service
 const honors = [
   {
     title: 'National Scholarship',
@@ -396,421 +340,54 @@ const communications = [
   // },
 ]
 
-// Skills - Temporarily Commented Out
-// const skills = [
-//   { category: 'Machine Learning', items: ['Deep Learning', 'Computer Vision', 'NLP', 'Reinforcement Learning'], icon: Brain },
-//   { category: 'Programming', items: ['Python', 'PyTorch', 'TensorFlow', 'C++', 'CUDA'], icon: Code },
-//   { category: 'Research Areas', items: ['Interpretable AI', 'Federated Learning', 'Self-Supervised Learning', 'Graph Neural Networks'], icon: Cpu },
-//   { category: 'Tools & Frameworks', items: ['Docker', 'Kubernetes', 'Git', 'CI/CD', 'Cloud Computing'], icon: Zap },
-// ]
-
-function useScrollSpy() {
-  const [activeSection, setActiveSection] = useState('profile')
-
-  useEffect(() => {
-    const sections = navItems.map(item => item.href.slice(1))
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id)
-          }
-        })
-      },
-      { threshold: 0.3 }
-    )
-
-    sections.forEach((id) => {
-      const element = document.getElementById(id)
-      if (element) observer.observe(element)
-    })
-
-    return () => observer.disconnect()
-  }, [])
-
-  return activeSection
-}
-
-function Navbar({ activeSection }: { activeSection: string }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  return (
-    <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? 'glass shadow-lg py-3' : 'bg-transparent py-5'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <motion.a
-              href="#"
-              className="text-xl font-bold text-gradient"
-              whileHover={{ scale: 1.05 }}
-            >
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-primary-500" />
-                Research Portfolio
-              </span>
-            </motion.a>
-
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
-              {navItems.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 flex items-center gap-2 ${
-                    activeSection === item.href.slice(1)
-                      ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <item.icon className="w-4 h-4" />
-                  {item.name}
-                </a>
-              ))}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Navigation */}
-      {isMenuOpen && (
-        <motion.div
-          initial={{ opacity: 0, x: '100%' }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: '100%' }}
-          className="fixed inset-0 z-40 lg:hidden glass"
-        >
-          <div className="flex flex-col items-center justify-center h-full gap-4">
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                onClick={() => setIsMenuOpen(false)}
-                className={`px-6 py-3 rounded-full text-lg font-medium flex items-center gap-3 ${
-                  activeSection === item.href.slice(1)
-                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white'
-                    : 'text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <item.icon className="w-5 h-5" />
-                {item.name}
-              </a>
-            ))}
-          </div>
-        </motion.div>
-      )}
-    </>
-  )
-}
-
-// Hero Section with Background Image Carousel - Premium Redesign
 function Hero() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-
-  // Background images - Update these paths with your actual images
-  const backgroundImages = [
-    {
-      url: '/images/scu-1.webp',
-      title: 'Campus'
-    },
-    {
-      url: '/images/scu-4.webp',
-      title: 'Campus'
-    },
-    {
-      url: '/images/scu-2.webp',
-      title: 'Campus'
-    },
-    {
-      url: '/images/scu-3.webp',
-      title: 'Campus'
-    },
-    {
-      url: '/images/my-1.webp',
-      title: 'Campus'
-    },
-    {
-      url: '/images/my-2.webp',
-      title: 'Campus'
-    },
-    // {
-    //   url: '/images/my-3.webp',
-    //   title: 'Campus'
-    // },
-    {
-      url: '/images/hyt-1.webp',
-      title: 'AI Research Lab'
-    },
-    {
-      url: '/images/hyt-2.webp',
-      title: 'Campus'
-    },
-    {
-      url: '/images/hyt-3.webp',
-      title: 'Campus'
-    },
-  ]
-
-  // Auto-rotate images every 6 seconds  20250517 2s
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % backgroundImages.length)
-    }, 2000)
-    return () => clearInterval(interval)
-  }, [backgroundImages.length])
-
-  const goToSlide = (index: number) => {
-    setCurrentIndex(index)
-  }
-
-  const goToPrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + backgroundImages.length) % backgroundImages.length)
-  }
-
-  const goToNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % backgroundImages.length)
-  }
-
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image Carousel */}
-      <div className="absolute inset-0">
-        {backgroundImages.map((image, index) => (
-          <motion.div
-            key={index}
-            initial={false}
-            animate={{
-              opacity: index === currentIndex ? 1 : 0,
-              scale: index === currentIndex ? 1 : 1.1,
-            }}
-            transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={image.url}
-              alt={image.title}
-              fill
-              className="object-cover"
-              priority={index === 0}
-              sizes="100vw"
+    <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 py-28">
+      <HeroCarousel />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[600px] w-[600px] rounded-full bg-gradient-to-br from-primary-500/20 via-primary-400/10 to-accent-500/10 blur-3xl" />
+      <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <div className="relative mx-auto mb-4 h-24 w-24 sm:mb-6 sm:h-32 sm:w-32 lg:mb-8 lg:h-40 lg:w-40">
+          <div aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600" />
+          <div className="absolute inset-2 overflow-hidden rounded-full bg-slate-200 shadow-xl">
+            <ResponsiveImage
+              src="/avatar/my-66.webp"
+              alt="Xiao Liu"
+              priority
+              kind="avatar"
+              className="absolute inset-0 h-full w-full object-cover"
             />
-            {/* Multi-layer gradient overlay for depth - refined indigo tones */}
-            <div className="absolute inset-0 bg-gradient-to-br from-slate-950/90 via-primary-950/75 to-slate-950/90" />
-            {/* Radial vignette with indigo tint */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(30,27,75,0.4)_100%)]" />
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Decorative animated gradient orb - Deep Indigo palette */}
-      <motion.div
-        animate={{
-          scale: [1, 1.3, 1],
-          rotate: [0, 180, 360],
-          opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-        className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-gradient-to-br from-primary-500/20 via-primary-400/10 to-accent-500/10 rounded-full blur-3xl"
-      />
-
-      {/* Noise texture overlay for premium feel */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`
-      }} />
-
-      {/* Main Content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          {/* Avatar */}
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 150, damping: 20 }}
-            className="relative w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 mx-auto mb-4 sm:mb-6 lg:mb-8"
-          >
-            {/* Animated ring - Deep Indigo gradient */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0 rounded-full p-1"
-            >
-              <div className="w-full h-full rounded-full bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600" />
-            </motion.div>
-
-            <div className="absolute inset-2 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center shadow-xl overflow-hidden">
-               {/*<User className="w-16 h-16 sm:w-20 sm:h-20 text-slate-600 dark:text-slate-300" /> */}
-               <Image
-                  src="/images/my-66.webp"
-                  alt="Xiao Liu"
-                  fill
-                  className="object-cover"
-                  priority
-               />
-            </div>
-          </motion.div>
-
-          {/* Name */}
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 tracking-tight"
-          >
-            <span className="text-white drop-shadow-lg">Xiao Liu</span>
-          </motion.h1>
-
-          {/* Title */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-            className="text-sm sm:text-base text-slate-200 mb-2 tracking-wide font-medium"
-          >
-            Computer Vision Learner and Researcher
-          </motion.p>
-
-          {/* Institution */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.55, duration: 0.6 }}
-            className="text-xs sm:text-sm text-slate-300 mb-4 sm:mb-6 lg:mb-8 tracking-wide"
-          >
-            {/*<span className="hidden sm:inline">College of Electronics and Information Engineering</span>*/}
-            {/*<span className="inline sm:hidden">Sichuan University</span>*/}
-            <span>Sichuan University</span>
-            <span className="mx-2 text-slate-500">|</span>
-            PhD
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-            className="flex flex-wrap items-center justify-center gap-4 mb-6 sm:mb-8 lg:mb-10"
-          >
-            {/* View Publications Button - Commented Out */}
-            {/* <a
-              href="#publications"
-              className="group relative px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-semibold shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/40 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                <BookOpen className="w-4 h-4" />
-                View Publications
-              </span>
-            </a> */}
-            {/* Contact Me Button - Commented Out */}
-            {/* <a
-              href="mailto:your.email@university.edu"
-              className="px-6 py-3 bg-white/10 border-2 border-white/30 text-white rounded-xl font-semibold hover:bg-white/20 hover:border-white/50 hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2"
-            >
-              <Mail className="w-4 h-4" />
-              Contact Me
-            </a> */}
-          </motion.div>
-
-          {/* Social Icons with Tooltips */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7, duration: 0.6 }}
-            className="inline-flex items-center gap-3 sm:gap-5"
-          >
-            {socialLinks.map((social, index) => (
-              <SocialIconItem key={social.label} social={social} index={index} />
-            ))}
-          </motion.div>
-        </motion.div>
-      </div>
-
-      {/* Hero carousel controls */}
-      <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 sm:bottom-8">
-        <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-white backdrop-blur-sm">
-          <button
-            onClick={goToPrev}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-primary-300/80 focus:ring-offset-2 focus:ring-offset-slate-950"
-            aria-label="Previous image"
-          >
-            <ChevronRight className="h-4 w-4 rotate-180" />
-          </button>
-
-          <div className="flex items-center gap-1">
-            {backgroundImages.map((image, index) => (
-              <button
-                key={index}
-                onClick={() => goToSlide(index)}
-                className="flex h-6 w-4 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-300/80 focus:ring-offset-2 focus:ring-offset-slate-950"
-                aria-label={`Go to image ${index + 1} of ${backgroundImages.length}`}
-                aria-current={index === currentIndex ? 'true' : undefined}
-                title={image.title}
-              >
-                <span
-                  className={`block h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
-                    index === currentIndex ? 'bg-white' : 'bg-white/35 hover:bg-white/70'
-                  }`}
-                />
-                <span className="sr-only">
-                  Go to image {index + 1} of {backgroundImages.length}
-                </span>
-              </button>
-            ))}
           </div>
-
-          <button
-            onClick={goToNext}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-primary-300/80 focus:ring-offset-2 focus:ring-offset-slate-950"
-            aria-label="Next image"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+        </div>
+        <h1 className="mb-3 text-3xl font-bold tracking-tight text-white drop-shadow-lg sm:mb-4 sm:text-4xl lg:text-5xl">
+          Xiao Liu
+        </h1>
+        <p className="mb-2 text-sm font-medium tracking-wide text-slate-200 sm:text-base">
+          Computer Vision Learner and Researcher
+        </p>
+        <p className="mb-6 text-xs tracking-wide text-slate-300 sm:mb-8 sm:text-sm lg:mb-10">
+          Sichuan University <span className="mx-2 text-slate-500">|</span> PhD
+        </p>
+        <div className="inline-flex items-center gap-3 sm:gap-5">
+          {socialLinks.map(social => (
+            <div key={social.label} className="group relative">
+              <a href={social.href} target="_blank" rel="noopener noreferrer"
+                aria-label={social.label}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300">
+                <social.icon className="h-5 w-5" />
+              </a>
+              <span className="pointer-events-none absolute left-1/2 top-full mt-2 hidden max-w-[80vw] -translate-x-1/2 break-all rounded bg-slate-900 px-2 py-1 text-[10px] text-white group-hover:block group-focus-within:block">
+                {social.href}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
-
-      {/* Scroll indicator - Bottom Left */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 1 }}
-        className="absolute bottom-8 left-8 z-20 hidden sm:block"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="flex flex-col items-center gap-2 text-white/50"
-        >
-          <span className="text-xs tracking-widest uppercase">Scroll</span>
-          <ChevronDown className="w-5 h-5" />
-        </motion.div>
-      </motion.div>
-
-      {/* Decorative corner elements */}
-      <div className="absolute top-0 left-0 w-32 h-32 border-l border-t border-white/10" />
-      <div className="absolute bottom-0 right-0 w-32 h-32 border-r border-b border-white/10" />
+      <a href="#profile" className="absolute bottom-8 left-8 z-20 hidden flex-col items-center gap-2 text-white/50 sm:flex">
+        <span className="text-xs uppercase tracking-widest">Scroll</span>
+        <ChevronDown className="h-5 w-5" />
+      </a>
+      <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-32 w-32 border-l border-t border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-32 w-32 border-b border-r border-white/10" />
     </section>
   )
 }
@@ -819,11 +396,7 @@ function Profile() {
   return (
     <section id="profile" className="py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
@@ -869,14 +442,10 @@ function Profile() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Skills - Temporarily Commented Out */}
-        {/* <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+        {/* <div
           className="mt-12"
         >
           <h3 className="text-2xl font-bold mb-6 text-gradient">Technical Skills</h3>
@@ -902,7 +471,7 @@ function Profile() {
               </div>
             ))}
           </div>
-        </motion.div> */}
+        </div> */}
       </div>
     </section>
   )
@@ -922,11 +491,7 @@ function News() {
   return (
     <section id="news" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent to-primary-50/30 dark:to-slate-900/30">
       <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
         >
           <div className="flex items-center gap-3 mb-8">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
@@ -938,12 +503,8 @@ function News() {
           {/* Scrollable news container */}
           <div className="max-h-[400px] sm:max-h-[400px] overflow-y-auto pr-2 space-y-3 sm:space-y-4 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent">
             {news.map((item, index) => (
-              <motion.div
+              <div
                 key={index}
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="bg-white/90 dark:bg-slate-800/80 backdrop-blur-md rounded-xl p-3 sm:p-4 shadow-card hover:shadow-card-lg transition-all duration-400 ease-premium relative overflow-hidden group"
               >
                 <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${getTypeStyles(item.type)}`} />
@@ -963,14 +524,11 @@ function News() {
                     </p>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
+          <div
             className="mt-6 sm:mt-8 text-center"
           >
             {navLinksConfig.news.enabled ? (
@@ -991,226 +549,8 @@ function News() {
                 <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </span>
             )}
-          </motion.div>
-        </motion.div>
-      </div>
-    </section>
-  )
-}
-
-function Publications() {
-  const [filter, setFilter] = useState<'all' | 'journal' | 'conference'>('all')
-
-  const filteredPublications = publications.filter(
-    (pub) => filter === 'all' || pub.type === filter
-  )
-
-  // Default placeholder for papers without images
-  const DefaultPaperIcon = () => (
-    <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 rounded-xl flex items-center justify-center">
-      <BookOpen className="w-12 h-12 text-slate-400 dark:text-slate-500" />
-    </div>
-  )
-
-  return (
-    <section id="publications" className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
-              <BookOpen className="w-6 h-6 text-white" />
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-gradient-indigo">Publications</h2>
           </div>
-
-          {/* Filter buttons */}
-          <div className="flex flex-wrap gap-3 mb-8">
-            {(['all', 'journal', 'conference'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-6 py-2 rounded-full font-medium transition-all duration-300 ${
-                  filter === f
-                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:shadow-md'
-                }`}
-              >
-                {f.charAt(0).toUpperCase() + f.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-6">
-            <AnimatePresence mode="popLayout">
-              {filteredPublications.map((pub, index) => (
-                <motion.div
-                  key={index}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="relative bg-white/90 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-card hover:shadow-card-lg transition-all duration-400 ease-premium group overflow-visible"
-                >
-                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-                    {/* Paper Image - Left Side / Top on Mobile */}
-                    <div className="flex-shrink-0 w-full h-32 sm:w-40 sm:h-28 lg:w-48 lg:h-36 flex items-center justify-center order-1 sm:order-none">
-                      {pub.image ? (
-                        <div className="relative w-full h-full rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
-                          <Image
-                            src={pub.image}
-                            alt={pub.title}
-                            fill
-                            className="object-contain"
-                            sizes="(max-width: 640px) 160px, 192px"
-                            unoptimized
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 rounded-xl flex items-center justify-center">
-                          <BookOpen className="w-12 h-12 text-slate-400 dark:text-slate-500" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Paper Info - Right Side / Bottom on Mobile */}
-                    <div className="flex-1 min-w-0 order-2 sm:order-none">
-                      {pub.award && (
-                        <div className="mb-3">
-                          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-award-500 to-award-600 text-white text-xs font-semibold shadow-sm">
-                            <Award className="w-3 h-3" />
-                            {pub.award}
-                          </span>
-                        </div>
-                      )}
-
-                      <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 dark:text-slate-200 mb-2 group-hover:text-primary-500 transition-colors line-clamp-2">
-                        {pub.title}
-                      </h3>
-
-                      <p
-                        className="text-sm text-slate-600 dark:text-slate-400 mb-2"
-                        dangerouslySetInnerHTML={{
-                          __html: pub.authors.replace(
-                            'Xiao Liu',
-                            '<strong class="text-slate-900 dark:text-slate-200 font-semibold">Xiao Liu</strong>'
-                          ),
-                        }}
-                      />
-
-                      <div className="flex items-center flex-wrap gap-x-2 sm:gap-x-3 gap-y-1 mb-3">
-                        <p className="text-xs sm:text-sm text-primary-600 dark:text-primary-400 font-medium">
-                          {pub.venue} ({pub.year})
-                        </p>
-                        {/* Type Badge: Journal or Conference */}
-                        <span
-                          className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold border ${
-                            pub.type === 'journal'
-                              ? 'bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 border-primary-200 dark:border-primary-800/30'
-                              : 'bg-slate-100 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
-                          }`}
-                        >
-                          {pub.type === 'journal' ? (
-                            <>
-                              <span className="text-primary-400 text-[10px] sm:text-xs">📄</span>
-                              Journal
-                            </>
-                          ) : (
-                            <>
-                              <span className="text-slate-400 text-[10px] sm:text-xs">📋</span>
-                              Conference
-                            </>
-                          )}
-                        </span>
-                        {/* Impact Factor Badge (for journals) */}
-                        {pub.type === 'journal' && pub.impactFactor && (
-                          <span className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-award-50 dark:bg-award-950/40 text-award-600 dark:text-award-400 text-[10px] sm:text-xs font-semibold border border-award-200 dark:border-award-800/30">
-                            <span className="text-award-400 text-[10px] sm:text-xs">★</span>
-                            IF {pub.impactFactor}
-                          </span>
-                        )}
-                        {/* CCF Rank Badge (for conferences) */}
-                        {pub.type === 'conference' && pub.ccfRank && (
-                          <span className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-award-50 dark:bg-award-950/40 text-award-600 dark:text-award-400 text-[10px] sm:text-xs font-semibold border border-award-200 dark:border-award-800/30">
-                            <span className="text-award-400 text-[10px] sm:text-xs">★</span>
-                            CCF {pub.ccfRank}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {pub.links.pdf && (
-                          <a
-                            href={pub.links.pdf}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-500 hover:text-white transition-all duration-300 text-xs font-medium"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            PDF
-                          </a>
-                        )}
-                        {pub.links.code && (
-                          <a
-                            href={pub.links.code}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-500 hover:text-white transition-all duration-300 text-xs font-medium"
-                          >
-                            <Code className="w-3.5 h-3.5" />
-                            Code
-                          </a>
-                        )}
-                        {pub.showCite !== false && (
-                          <CiteButton
-                            citation={publicationCitations[pub.title]}
-                            title={pub.title}
-                          />
-                        )}
-                        {pub.links.project && (
-                          <a
-                            href={pub.links.project}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-500 hover:text-white transition-all duration-300 text-xs font-medium"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            Project
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="mt-8 text-center"
-          >
-            {navLinksConfig.publications.enabled ? (
-              <a
-                href="/publications"
-                className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
-                <BookOpen className="w-5 h-5" />
-                View All Publications
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            ) : (
-              <span
-                className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 rounded-full font-medium cursor-not-allowed opacity-60"
-              >
-                <BookOpen className="w-5 h-5" />
-                View All Publications
-                <ExternalLink className="w-4 h-4" />
-              </span>
-            )}
-          </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )
@@ -1244,11 +584,7 @@ function Honors() {
   return (
     <section id="honors" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent to-slate-100/70 dark:to-slate-900/30">
       <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
         >
           <div className="flex items-center gap-3 mb-8">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
@@ -1261,12 +597,8 @@ function Honors() {
             {honors.map((honor, index) => {
               const config = categoryConfig[honor.category || 'award']
               return (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
                   className="bg-white/90 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl p-6 shadow-card hover:shadow-card-lg transition-all duration-400 ease-premium"
                 >
                   <div className="flex items-start gap-4">
@@ -1296,15 +628,12 @@ function Honors() {
                       )}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )
             })}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
+          <div
             className="mt-8 text-center"
           >
             {navLinksConfig.honors.enabled ? (
@@ -1325,8 +654,77 @@ function Honors() {
                 <ExternalLink className="w-4 h-4" />
               </span>
             )}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Communications() {
+  return (
+    <section id="communications" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent to-primary-50/30 dark:to-slate-900/30">
+      <div className="max-w-5xl mx-auto">
+        <div
+        >
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
+              <Users className="w-6 h-6 text-white" />
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-gradient-indigo">Academic Service & Communications</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {communications.map((comm, index) => (
+              <div
+                key={index}
+                className="bg-white/90 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl p-6 shadow-card hover:shadow-card-lg transition-all duration-400 ease-premium"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center shadow-sm">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-1">
+                      {comm.role}
+                    </h3>
+                    <p className="text-primary-600 dark:text-primary-400 font-medium text-sm mb-1">
+                      {comm.venue}
+                    </p>
+                    {comm.description && (
+                      <p className="text-slate-600 dark:text-slate-400 text-sm">
+                        {comm.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="mt-8 text-center"
+          >
+            {navLinksConfig.service.enabled ? (
+              <a
+                href="/service"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+              >
+                <Users className="w-5 h-5" />
+                View More Academic Service & Communications
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            ) : (
+              <span
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 rounded-full font-medium cursor-not-allowed opacity-60"
+              >
+                <Users className="w-5 h-5" />
+                View More Academic Service & Communications
+                <ExternalLink className="w-4 h-4" />
+              </span>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -1336,11 +734,7 @@ function Education() {
   return (
     <section id="education" className="py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
         >
           <div className="flex items-center gap-3 mb-8">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
@@ -1355,12 +749,8 @@ function Education() {
 
             <div className="space-y-8">
               {education.map((edu, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.15 }}
                   className="relative pl-0 sm:pl-20"
                 >
                   {/* Timeline dot */}
@@ -1402,91 +792,42 @@ function Education() {
                       {edu.description}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )
 }
 
-function Communications() {
+function Publications() {
   return (
-    <section id="communications" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent to-primary-50/30 dark:to-slate-900/30">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
-              <Users className="w-6 h-6 text-white" />
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-gradient-indigo">Academic Service & Communications</h2>
+    <section id="publications" className="px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-8 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-md">
+            <BookOpen className="h-6 w-6 text-white" />
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {communications.map((comm, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="bg-white/90 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl p-6 shadow-card hover:shadow-card-lg transition-all duration-400 ease-premium"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center shadow-sm">
-                    <Users className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-1">
-                      {comm.role}
-                    </h3>
-                    <p className="text-primary-600 dark:text-primary-400 font-medium text-sm mb-1">
-                      {comm.venue}
-                    </p>
-                    {comm.description && (
-                      <p className="text-slate-600 dark:text-slate-400 text-sm">
-                        {comm.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="mt-8 text-center"
-          >
-            {navLinksConfig.service.enabled ? (
-              <a
-                href="/service"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
-                <Users className="w-5 h-5" />
-                View More Academic Service & Communications
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            ) : (
-              <span
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 rounded-full font-medium cursor-not-allowed opacity-60"
-              >
-                <Users className="w-5 h-5" />
-                View More Academic Service & Communications
-                <ExternalLink className="w-4 h-4" />
-              </span>
-            )}
-          </motion.div>
-        </motion.div>
+          <h2 className="text-3xl font-bold text-gradient-indigo sm:text-4xl">Publications</h2>
+        </div>
+        <PublicationFilter entries={publications.map(pub => ({
+          id: pub.title,
+          type: pub.type,
+          content: <PublicationCard publication={pub} />,
+        }))} />
+        <div className="mt-8 text-center">
+          {navLinksConfig.publications.enabled ? (
+            <a href="/publications/" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary-600 to-primary-700 px-8 py-3 font-medium text-white shadow-lg transition-shadow hover:shadow-xl">
+              <BookOpen className="h-5 w-5" />View All Publications<ExternalLink className="h-4 w-4" />
+            </a>
+          ) : (
+            <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-slate-300 px-8 py-3 text-slate-500 opacity-60">
+              <BookOpen className="h-5 w-5" />View All Publications<ExternalLink className="h-4 w-4" />
+            </span>
+          )}
+        </div>
       </div>
     </section>
   )
@@ -1494,45 +835,27 @@ function Communications() {
 
 function Footer() {
   return (
-    <footer className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-950 via-slate-950 to-primary-950">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+    <footer className="bg-gradient-to-br from-primary-950 via-slate-950 to-primary-950 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
           <div className="text-center md:text-left">
-            <h3 className="text-2xl font-bold text-white mb-2">Xiao Liu</h3>
-            <p className="text-slate-400">
-              PhD, Sichuan University
-            </p>
-            {/*<p className="text-slate-400">*/}
-            {/*  University of Technology*/}
-            {/*</p>*/}
+            <h3 className="mb-2 text-2xl font-bold text-white">Xiao Liu</h3>
+            <p className="text-slate-400">PhD, Sichuan University</p>
           </div>
-
           <div className="flex items-center gap-4">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-slate-800/50 text-slate-400 hover:bg-primary-500 hover:text-white transition-all duration-300 ease-premium flex items-center justify-center hover:scale-110"
-              >
-                <social.icon className="w-5 h-5" />
+            {socialLinks.map(social => (
+              <a key={social.label} href={social.href} aria-label={social.label}
+                target="_blank" rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800/50 text-slate-400 transition-colors hover:bg-primary-500 hover:text-white">
+                <social.icon className="h-5 w-5" />
               </a>
             ))}
           </div>
         </div>
-
-        <div className="mt-8 pt-8 border-t border-slate-800 text-center text-slate-500 text-sm">
-          <Script
-            src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"
-            strategy="afterInteractive"
-          />
+        <div className="mt-8 border-t border-slate-800 pt-8 text-center text-sm text-slate-500">
           <div className="flex flex-col items-center gap-2 leading-relaxed">
             <p className="m-0">&copy; {new Date().getFullYear()} Xiao Liu. All rights reserved.</p>
-            {/*<p className="m-0">Built with Next.js, Tailwind CSS, and Framer Motion</p>*/}
-            <span className="block">
-              本站总访问量<span id="busuanzi_site_pv">加载中...</span>次
-            </span>
+            <VisitCounter />
           </div>
         </div>
       </div>
@@ -1540,61 +863,10 @@ function Footer() {
   )
 }
 
-// Social icon item component - hooks must be at component top level
-function SocialIconItem({ social, index }: { social: typeof socialLinks[0], index: number }) {
-  const [isHovered, setIsHovered] = useState(false)
-  const [isTooltipHovered, setIsTooltipHovered] = useState(false)
-
-  return (
-    <div
-      className="relative"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => {
-        setIsHovered(false)
-        setIsTooltipHovered(false)
-      }}
-    >
-      <motion.a
-        href={social.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={social.label}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.7 + index * 0.05, duration: 0.4 }}
-        whileHover={{ scale: 1.1, y: -2 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 hover:border-white/30 text-white/80 hover:text-white transition-all duration-300"
-      >
-        <social.icon className="w-5 h-5" />
-      </motion.a>
-
-      {/* Tooltip - positioned closer to icon */}
-      {(isHovered || isTooltipHovered) && (
-        <div
-          className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30"
-          onMouseEnter={() => setIsTooltipHovered(true)}
-          onMouseLeave={() => setIsTooltipHovered(false)}
-        >
-          {/* Tooltip content - selectable */}
-          <div className="relative px-2.5 py-1 bg-slate-900 dark:bg-slate-800 text-white text-[10px] sm:text-xs rounded shadow-lg whitespace-nowrap select-text cursor-text">
-            {social.href}
-            {/* Arrow - tip points exactly to icon center */}
-            <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-r-[4px] border-b-[4px] border-l-transparent border-r-transparent border-b-slate-900 dark:border-b-slate-800" />
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// Home page component
 export default function Home() {
-  const activeSection = useScrollSpy()
-
   return (
     <main className="min-h-screen">
-      <Navbar activeSection={activeSection} />
+      <Navbar />
       <Hero />
       <Profile />
       <News />

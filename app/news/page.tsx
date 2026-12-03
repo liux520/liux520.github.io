@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { Newspaper, ArrowLeft, Calendar } from 'lucide-react'
 import Link from 'next/link'
 
@@ -130,9 +129,7 @@ export default function NewsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       {/* Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <header
         className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50"
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 py-3 sm:py-4 flex items-center justify-between">
@@ -146,13 +143,11 @@ export default function NewsPage() {
           </Link>
           <h1 className="text-base sm:text-xl font-bold text-gradient">All News</h1>
         </div>
-      </motion.header>
+      </header>
 
       <main className="max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 py-8 sm:py-12">
         {/* Page Title and Description */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="mb-8 sm:mb-12 text-center"
         >
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 dark:text-slate-200 mb-3 sm:mb-4">
@@ -161,13 +156,10 @@ export default function NewsPage() {
           <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
             Updates on publications, talks, awards, grants, and other research activities.
           </p>
-        </motion.div>
+        </div>
 
         {/* Statistics */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+        <div
           className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
         >
           <div className="bg-white dark:bg-slate-800 rounded-xl p-4 text-center shadow-lg">
@@ -194,13 +186,10 @@ export default function NewsPage() {
             </div>
             <div className="text-sm text-slate-600 dark:text-slate-400">Grants</div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Filter Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+        <div
           className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-6 sm:mb-10"
         >
           {(['all', 'publication', 'talk', 'award', 'grant'] as const).map((filterType) => (
@@ -220,18 +209,15 @@ export default function NewsPage() {
               {filterType === 'grant' && `Grants (${counts.grant})`}
             </button>
           ))}
-        </motion.div>
+        </div>
 
         {/* News by Year */}
         <div className="space-y-8 sm:space-y-12">
           {Object.entries(newsByYear)
             .sort(([a], [b]) => parseInt(b) - parseInt(a))
             .map(([year, yearNews], yearIndex) => (
-              <motion.section
+              <section
                 key={year}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: yearIndex * 0.1 }}
               >
                 <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-primary-600 to-primary-700 flex items-center justify-center">
@@ -247,11 +233,8 @@ export default function NewsPage() {
                   {yearNews.map((item, index) => {
                     const colors = typeColors[item.type]
                     return (
-                      <motion.div
+                      <div
                         key={index}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: yearIndex * 0.1 + index * 0.05 }}
                         className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-5 shadow-md hover:shadow-lg transition-all duration-300 relative overflow-hidden"
                       >
                         <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${getTypeStyles(item.type)}`} />
@@ -273,11 +256,11 @@ export default function NewsPage() {
                             </p>
                           </div>
                         </div>
-                      </motion.div>
+                      </div>
                     )
                   })}
                 </div>
-              </motion.section>
+              </section>
             ))}
         </div>
       </main>

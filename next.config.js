@@ -13,8 +13,8 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
-    // Disable Next.js Image Optimization to reduce disk I/O on cloud storage
-    // Images should be pre-optimized manually
+    // Static export has no runtime Image Optimization API.
+    // Responsive variants are prepared locally with script/img_process.py.
     unoptimized: true,
   },
 }

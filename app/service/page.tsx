@@ -1,6 +1,3 @@
-'use client'
-
-import { motion } from 'framer-motion'
 import { Users, ArrowLeft, Calendar, Briefcase } from 'lucide-react'
 import Link from 'next/link'
 
@@ -140,9 +137,7 @@ export default function ServicePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       {/* Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <header
         className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50"
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 py-3 sm:py-4 flex items-center justify-between">
@@ -156,12 +151,10 @@ export default function ServicePage() {
           </Link>
           <h1 className="text-base sm:text-xl font-bold text-gradient">Academic Service & Communications</h1>
         </div>
-      </motion.header>
+      </header>
 
       <main className="max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 py-8 sm:py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="mb-8 sm:mb-12 text-center"
         >
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 dark:text-slate-200 mb-3 sm:mb-4">
@@ -170,13 +163,10 @@ export default function ServicePage() {
           <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
             Contributions to the research community through conference organization, editorial work, mentoring, and service.
           </p>
-        </motion.div>
+        </div>
 
         {/* Statistics */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+        <div
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 mb-8 sm:mb-12"
         >
           {Object.entries(typeConfig).map(([type, config]) => {
@@ -194,18 +184,15 @@ export default function ServicePage() {
               </div>
             )
           })}
-        </motion.div>
+        </div>
 
         {/* Service by Type */}
         <div className="space-y-8 sm:space-y-12">
           {Object.entries(servicesByType).map(([type, typeServices], typeIndex) => {
             const config = typeConfig[type as keyof typeof typeConfig]
             return (
-              <motion.section
+              <section
                 key={type}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: typeIndex * 0.1 }}
               >
                 <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${config.color} flex items-center justify-center shadow-lg`}>
@@ -219,11 +206,8 @@ export default function ServicePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   {typeServices.map((service, index) => (
-                    <motion.div
+                    <div
                       key={index}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: typeIndex * 0.1 + index * 0.05 }}
                       className="bg-white dark:bg-slate-800 rounded-xl p-4 sm:p-6 shadow-lg hover:shadow-xl transition-all duration-300"
                     >
                       <div className="flex items-start gap-3 sm:gap-4">
@@ -265,10 +249,10 @@ export default function ServicePage() {
                           </p>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
-              </motion.section>
+              </section>
             )
           })}
         </div>

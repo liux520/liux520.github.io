@@ -1,191 +1,231 @@
 #!/usr/bin/env python3
-"""
-Image Processing Script - Convert images to WebP format
+"""Convert local images and create named width-limited variants.
 
-Usage:
-    python img_process.py --input ./input_dir --output ./output_dir --quality 85 --resize 1024
+Examples (run from the repository root):
+    python script/img_process.py -i public/papers --preset paper
+    python script/img_process.py -i public/background --preset background
+    python script/img_process.py -i public/avatar/my-66.png --preset avatar
+    python script/img_process.py -i figure.png -o converted --widths 320 640
+    python script/img_process.py -i public/papers --dry-run
 
-Options:
-    --input: Input directory containing images (required)
-    --output: Output directory for converted images (default: ./output)
-    --quality: WebP quality 0-100 (default: 85)
-    --resize: Resize max dimension (default: no resize)
-    --format: Output format - webp, jpeg, png (default: webp)
-
-
-# 基本用法 - 转换为 WebP
-python script/img_process.py -i public/images -o public/images/webp
-
-# 指定质量 (0-100)
-python script/img_process.py -i public/images -o public/images/webp -q 80
-
-# 同时调整图片最大尺寸 (保持宽高比)
-python script/img_process.py -i public/images -o public/images/webp -q 85 -r 1024
-
-# 转换为 JPEG 格式
-python script/img_process.py -i public/images -o public/images/jpeg -f jpeg
-
-# 转换为 PNG 格式
-python script/img_process.py -i public/images -o public/images/png -f png
-
-# 预览模式 (不实际转换)
-python script/img_process.py -i public/images --dry-run
+Directory input scans PNG/JPG/JPEG only, without recursion. Output defaults to
+that directory (or the input file's directory): name.webp, name-w320.webp,
+name-w640.webp. The -wN suffix is a WIDTH LIMIT; small images are not enlarged.
+Presets: paper = widths 320/640, quality 80; background = 640/1280/1920, quality
+80; avatar = 160/320, quality 80. --widths and --quality override preset defaults.
+Existing WebP/BMP/TIFF files can be passed explicitly. A source file is never
+overwritten in place, even when its format matches the requested output format.
 """
 
-import os
-import sys
 import argparse
+import os
 from pathlib import Path
-from PIL import Image
-import warnings
+import re
+import sys
+import tempfile
 
-# Suppress PIL warnings
-warnings.filterwarnings('ignore', category=UserWarning)
+from PIL import Image, ImageOps
 
-SUPPORTED_INPUT_FORMATS = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp'}
+
+SOURCE_FORMATS = {'.png', '.jpg', '.jpeg'}
+SUPPORTED_INPUT_FORMATS = SOURCE_FORMATS | {'.bmp', '.tiff', '.tif', '.webp'}
 OUTPUT_FORMATS = {'webp', 'jpeg', 'png'}
+PRESETS = {
+    'paper': {'widths': (320, 640), 'quality': 80},
+    'background': {'widths': (640, 1280, 1920), 'quality': 80},
+    'avatar': {'widths': (160, 320), 'quality': 80},
+}
+DEFAULT_WIDTHS = PRESETS['paper']['widths']
 
 
 def get_output_format(img_path, target_format):
-    """Determine the output file extension."""
-    if target_format == 'jpeg':
-        return '.jpg'
-    return f'.{target_format}'
+    """Keep the existing extension helper available to Python callers."""
+    return '.jpg' if target_format == 'jpeg' else f'.{target_format}'
 
 
-def process_image(input_path, output_path, quality, max_dimension=None, target_format='webp'):
-    """
-    Process a single image: resize and convert to target format.
+def output_images(output_path, widths):
+    """Return the base image and each requested width-limit filename."""
+    output_path = Path(output_path)
+    return [(None, output_path)] + [
+        (width, output_path.with_name(f'{output_path.stem}-w{width}{output_path.suffix}'))
+        for width in widths
+    ]
 
-    Args:
-        input_path: Path to input image
-        output_path: Path to save output image
-        quality: Quality for lossy compression (0-100)
-        max_dimension: Maximum width/height (resize maintaining aspect ratio)
-        target_format: Output format (webp, jpeg, png)
-    """
+
+def path_key(filename):
+    """Detect collisions consistently on Windows and case-sensitive CI hosts."""
+    return str(Path(filename).resolve()).casefold()
+
+
+def save_image(image, output_path, quality, target_format):
+    """Replace a finished output atomically, keeping an old file on save failure."""
+    options = {'quality': quality}
+    if target_format == 'webp':
+        options.update(method=6, lossless=False)
+    elif target_format == 'png':
+        options = {'optimize': True}
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
     try:
-        with Image.open(input_path) as img:
-            # Convert RGBA to RGB for formats that don't support transparency
-            if img.mode == 'RGBA' and target_format in ['jpeg', 'webp']:
-                # Create white background for transparent images
-                background = Image.new('RGB', img.size, (255, 255, 255))
-                background.paste(img, mask=img.split()[3])
-                img = background
-            elif img.mode not in ['RGB', 'RGBA', 'L', 'LA']:
-                img = img.convert('RGB')
+        with tempfile.NamedTemporaryFile(
+            dir=output_path.parent, prefix='.img-', suffix=output_path.suffix, delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            image.save(stream, target_format.upper(), **options)
+        os.replace(temporary, output_path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
-            # Resize if needed
-            if max_dimension:
-                original_size = img.size
-                if max(original_size) > max_dimension:
-                    ratio = max_dimension / max(original_size)
-                    new_size = tuple(int(dim * ratio) for dim in img.size)
-                    img = img.resize(new_size, Image.Resampling.LANCZOS)
-                    print(f"  Resized: {original_size[0]}x{original_size[1]} -> {img.size[0]}x{img.size[1]}")
 
-            # Save with appropriate options
-            save_kwargs = {
-                'quality': quality if target_format != 'png' else None,
-            }
+def process_image(input_path, output_path, quality, max_dimension=None,
+                  target_format='webp', widths=DEFAULT_WIDTHS):
+    """Decode a source once and write its base image and width-limited variants."""
+    input_path = Path(input_path)
+    try:
+        with Image.open(input_path) as opened:
+            image = ImageOps.exif_transpose(opened)
+            has_alpha = 'A' in image.getbands() or 'transparency' in image.info
+            if target_format == 'jpeg' and has_alpha:
+                rgba = image.convert('RGBA')
+                image = Image.new('RGB', rgba.size, 'white')
+                image.paste(rgba, mask=rgba.getchannel('A'))
+            else:
+                image = image.convert('RGBA' if has_alpha else 'RGB')
 
-            if target_format == 'webp':
-                save_kwargs['method'] = 6  # Best compression
-                save_kwargs['lossless'] = False
-            elif target_format == 'png':
-                save_kwargs.pop('quality', None)
-                save_kwargs['optimize'] = True
-
-            img.save(output_path, target_format.upper(), **save_kwargs)
-
-            # Calculate compression ratio
-            original_size = os.path.getsize(input_path)
-            new_size = os.path.getsize(output_path)
-            ratio = (1 - new_size / original_size) * 100 if original_size > 0 else 0
-
-            print(f"  ✓ {input_path.name} -> {output_path.name}")
-            print(f"    Size: {original_size / 1024:.1f} KB -> {new_size / 1024:.1f} KB ({ratio:+.1f}%)")
-
-    except Exception as e:
-        print(f"  ✗ Error processing {input_path.name}: {e}")
+            for width, destination in output_images(output_path, widths):
+                if path_key(destination) == path_key(input_path):
+                    print(f'  Keep original: {destination.name}')
+                    continue
+                scale = 1.0
+                if max_dimension is not None:
+                    scale = min(scale, max_dimension / max(image.size))
+                if width is not None:
+                    scale = min(scale, width / image.width)
+                size = tuple(max(1, round(dimension * scale)) for dimension in image.size)
+                result = image if size == image.size else image.resize(size, Image.Resampling.LANCZOS)
+                save_image(result, destination, quality, target_format)
+                print(f'  {destination.name}: {result.width}x{result.height}, '
+                      f'{destination.stat().st_size / 1024:.1f} KiB')
+    except Exception as error:
+        print(f'Error processing {input_path.name}: {error}')
         return False
     return True
 
 
-def main(input_path, output_path, quality, resize=None, format='webp', dry_run=False):
-
-    # Validate arguments
+def main(input_path, output_path=None, quality=None, resize=None, format='webp',
+         dry_run=False, widths=None, preset='paper'):
+    """Convert one file or a flat directory, returning a shell-compatible status."""
+    if preset not in PRESETS:
+        print(f'Error: Unsupported preset: {preset}')
+        return 1
+    profile = PRESETS[preset]
+    quality = profile['quality'] if quality is None else quality
+    widths = profile['widths'] if widths is None else widths
     if not 0 <= quality <= 100:
-        print("Error: Quality must be between 0 and 100")
+        print('Error: Quality must be between 0 and 100')
         return 1
-
-    input_dir = Path(input_path)
-    output_dir = Path(output_path)
-
-    if not input_dir.exists():
-        print(f"Error: Input directory '{input_dir}' does not exist")
+    if resize is not None and resize <= 0:
+        print('Error: Resize must be a positive number')
         return 1
+    if not widths or any(not isinstance(width, int) or width <= 0 for width in widths):
+        print('Error: Widths must be positive integers')
+        return 1
+    if format not in OUTPUT_FORMATS:
+        print(f'Error: Unsupported output format: {format}')
+        return 1
+    widths = tuple(sorted(set(widths)))
 
-    # Collect all supported images
-    if os.path.isdir(input_dir):
-        image_files = [
-            f for f in input_dir.iterdir()
-            if f.is_file() and f.suffix.lower() in SUPPORTED_INPUT_FORMATS
-        ]
+    input_path = Path(input_path)
+    if not input_path.exists():
+        print(f'Error: Input does not exist: {input_path}')
+        return 1
+    if input_path.is_dir():
+        image_files = sorted(
+            (image for image in input_path.iterdir()
+             if image.is_file() and image.suffix.lower() in SOURCE_FORMATS
+             and not re.search(r'-w\d+$', image.stem, re.IGNORECASE)),
+            key=lambda image: image.name.casefold(),
+        )
+        default_output = input_path
+    elif input_path.is_file() and input_path.suffix.lower() in SUPPORTED_INPUT_FORMATS:
+        image_files = [input_path]
+        default_output = input_path.parent
     else:
-        image_files = [input_dir]
+        print(f'Error: Unsupported input: {input_path}')
+        return 1
 
     if not image_files:
-        print(f"No supported images found in '{input_dir}'")
+        print(f'No PNG/JPG/JPEG source images found in: {input_path}')
         return 0
+    output_dir = Path(output_path) if output_path is not None else default_output
+    if output_dir.exists() and not output_dir.is_dir():
+        print(f'Error: Output is not a directory: {output_dir}')
+        return 1
+    plans = [
+        (image, output_dir / (image.stem + get_output_format(image, format)))
+        for image in image_files
+    ]
 
-    print(f"\n{'='*60}")
-    print(f"Image Processing - {format.upper()} Conversion")
-    print(f"{'='*60}")
-    print(f"Input:  {input_dir}")
-    print(f"Output: {output_dir}")
-    print(f"Format: {format}")
-    print(f"Quality: {quality}")
-    if resize:
-        print(f"Resize:  Max dimension = {resize}px")
-    print(f"Files:   {len(image_files)} images")
-    print(f"{'='*60}\n")
+    # Validate all target names before writing anything. Two sources with the
+    # same stem must not silently overwrite each other's generated images.
+    inputs = {path_key(image) for image in image_files}
+    owners = {}
+    for image, base in plans:
+        for _, destination in output_images(base, widths):
+            target = path_key(destination)
+            if target == path_key(image):
+                continue
+            other_source = (
+                destination.exists()
+                and destination.suffix.lower() in SUPPORTED_INPUT_FORMATS - {'.webp'}
+                and path_key(destination.parent) == path_key(image.parent)
+            )
+            if target in inputs or other_source or (target in owners and owners[target] != image):
+                print(f'Error: Output name conflict: {destination.name}. '
+                      'Rename sources or process them into different directories.')
+                return 1
+            owners[target] = image
 
+    print(f'Input: {input_path}\nOutput: {output_dir}\nPreset: {preset}\nFormat: {format}\n'
+          f'Quality: {quality}\nWidth limits: {", ".join(map(str, widths))}')
     if dry_run:
-        print("Dry run mode - no files will be converted:\n")
-        for img_file in image_files:
-            output_ext = get_output_format(img_file, format)
-            output_path = output_dir / (img_file.stem + output_ext)
-            print(f"  {img_file.name} -> {output_path.name}")
+        print('Dry run: no files will be written')
+        for image, base in plans:
+            for _, destination in output_images(base, widths):
+                action = 'keep original' if path_key(image) == path_key(destination) else 'generate'
+                print(f'  {image.name} -> {destination} ({action})')
         return 0
 
-    # Create output directory
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    # Process images
     success_count = 0
-    for img_file in image_files:
-        output_ext = get_output_format(img_file, format)
-        output_path = output_dir / (img_file.stem + output_ext)
-
-        print(f"\nProcessing: {img_file.name}")
-        if process_image(img_file, output_path, quality, resize, format):
+    for image, base in plans:
+        if process_image(image, base, quality, resize, format, widths):
             success_count += 1
+    print(f'Completed: {success_count}/{len(plans)} sources processed')
+    return 0 if success_count == len(plans) else 1
 
-    # Summary
-    print(f"\n{'='*60}")
-    print(f"Completed: {success_count}/{len(image_files)} images converted")
-    print(f"{'='*60}")
 
-    return 0 if success_count == len(image_files) else 1
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument('-i', '--input', dest='input_path', required=True,
+                        help='A PNG/JPG/JPEG directory, or one supported image file')
+    parser.add_argument('-o', '--output', dest='output_path',
+                        help='Output directory; defaults to the source directory')
+    parser.add_argument('--preset', choices=sorted(PRESETS), default='paper',
+                        help='Default widths and quality: paper (default), background, or avatar')
+    parser.add_argument('-q', '--quality', type=int,
+                        help='Quality, 0-100; overrides preset quality')
+    parser.add_argument('-r', '--resize', type=int, help='Optional maximum dimension for all outputs')
+    parser.add_argument('-f', '--format', type=str.lower, choices=sorted(OUTPUT_FORMATS),
+                        default='webp', help='Output format (default: webp)')
+    parser.add_argument('--widths', type=int, nargs='+',
+                        help='Override preset width limits; smaller images are not enlarged')
+    parser.add_argument('--dry-run', action='store_true', help='Print planned outputs without writing')
+    return parser.parse_args()
 
 
 if __name__ == '__main__':
-    main(
-        input_path=r'../public/images/hyt-3.jpg',
-        output_path=r'../public/images',
-        quality=80,
-        resize=None,
-        format='webp',
-        dry_run=False,
-    )
+    sys.exit(main(**vars(parse_args())))
