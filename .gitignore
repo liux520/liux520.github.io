@@ -66,6 +66,7 @@ next-env.d.ts
 Thumbs.db
 
 .claude/
+./docs/
 
 # Preserve previously tracked source originals when migrating asset folders.
 !/public/background/generated-image-1763714496466-2.png
