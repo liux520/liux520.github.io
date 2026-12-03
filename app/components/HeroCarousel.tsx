@@ -20,10 +20,8 @@ export default function HeroCarousel() {
   const [currentReady, setCurrentReady] = useState(false)
   const [decoded, setDecoded] = useState(false)
   const [fading, setFading] = useState(false)
-  const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(false)
   const [inView, setInView] = useState(false)
-  const [desktop, setDesktop] = useState(false)
   const [reduced, setReduced] = useState(true)
   const [saveData, setSaveData] = useState(false)
   const [interactive, setInteractive] = useState(false)
@@ -32,10 +30,8 @@ export default function HeroCarousel() {
   useEffect(() => {
     mounted.current = true
     setInteractive(true)
-    const desktopQuery = window.matchMedia('(min-width: 768px)')
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const updateMedia = () => {
-      setDesktop(desktopQuery.matches)
       setReduced(motionQuery.matches)
     }
     const updateVisibility = () => setVisible(!document.hidden)
@@ -45,7 +41,6 @@ export default function HeroCarousel() {
     setSaveData(Boolean(connection?.saveData))
     updateMedia()
     updateVisibility()
-    desktopQuery.addEventListener('change', updateMedia)
     motionQuery.addEventListener('change', updateMedia)
     document.addEventListener('visibilitychange', updateVisibility)
     const observer = new IntersectionObserver(([entry]) => {
@@ -55,7 +50,6 @@ export default function HeroCarousel() {
 
     return () => {
       mounted.current = false
-      desktopQuery.removeEventListener('change', updateMedia)
       motionQuery.removeEventListener('change', updateMedia)
       document.removeEventListener('visibilitychange', updateVisibility)
       observer.disconnect()
@@ -114,12 +108,13 @@ export default function HeroCarousel() {
     return current
   }, [current])
 
-  const autoAllowed = desktop && !reduced && !saveData && !paused &&
+  const autoAllowed = !reduced && !saveData &&
     visible && inView && currentReady
 
+  // 当前图片就绪后停留 3 秒，再请求下一张背景。
   useEffect(() => {
     if (!autoAllowed || incoming) return
-    const timer = window.setTimeout(() => requestSlide(adjacentIndex(1), false), 6000)
+    const timer = window.setTimeout(() => requestSlide(adjacentIndex(1), false), 3000)
     return () => window.clearTimeout(timer)
   }, [autoAllowed, incoming, current, adjacentIndex, requestSlide])
 
@@ -216,12 +211,6 @@ export default function HeroCarousel() {
           <button type="button" disabled={Boolean(incoming)}
             onClick={() => requestSlide(adjacentIndex(1), true)}
             className="px-2 py-1 disabled:opacity-40" aria-label="Next background">›</button>
-          {desktop && !reduced && !saveData && (
-            <button type="button" onClick={() => setPaused(value => !value)}
-              aria-pressed={paused} className="ml-1 px-2 py-1 text-xs">
-              {paused ? 'Resume' : 'Pause'}
-            </button>
-          )}
         </div>
       )}
       <p role="status" className="sr-only">{notice}</p>

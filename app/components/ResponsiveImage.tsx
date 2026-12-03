@@ -23,10 +23,10 @@ const profiles: Record<ImageKind, {
     ],
   },
   hero: {
-    fallback: 1280,
+    fallback: 640,  // 1280
     sources: [
-      { media: '(max-width: 767px)', width: 640 },
-      { media: '(min-width: 1280px)', width: 1920 },
+      { media: '(max-width: 767px)', width: 320 },  // 640
+      // { media: '(min-width: 1280px)', width: 1920 },  // 1920
     ],
   },
   avatar: {

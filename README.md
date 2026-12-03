@@ -104,6 +104,17 @@ records; the component derives the variant paths. Generate and commit the
 required variants before publishing. Missing thumbnails show a placeholder when
 the publication has no `image` value.
 
+Homepage backgrounds use the 320-width variant below 768 CSS pixels and the
+640-width variant on larger screens, including high-density displays. Generate
+the 320-width backgrounds explicitly with `--widths 320` when adding images. The
+1920-width variants can still be generated, but the carousel does not request
+them.
+
+The carousel automatically advances on both desktop and mobile after a 3-second
+delay, plus image loading and transition time. Autoplay pauses while the page
+is hidden or the hero is offscreen, and stays disabled with reduced-motion or
+Save-Data preferences. Manual image selection remains available.
+
 Local PNG/JPG/JPEG sources, Python caches, virtual environments, and local
 verification artifacts are ignored by Git. WebP originals and variants remain
 versioned. Source images that were already tracked remain tracked.

@@ -32,7 +32,7 @@ SUPPORTED_INPUT_FORMATS = SOURCE_FORMATS | {'.bmp', '.tiff', '.tif', '.webp'}
 OUTPUT_FORMATS = {'webp', 'jpeg', 'png'}
 PRESETS = {
     'paper': {'widths': (320, 640), 'quality': 80},
-    'background': {'widths': (640, 1280, 1920), 'quality': 80},
+    'background': {'widths': (320, 640, 1280, 1920), 'quality': 80},
     'avatar': {'widths': (160, 320), 'quality': 80},
 }
 DEFAULT_WIDTHS = PRESETS['paper']['widths']
