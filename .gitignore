@@ -6,6 +6,28 @@
 # Testing
 /coverage
 
+# Local verification artifacts
+/test-results/
+
+# Python image-processing caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/.venv/
+/venv/
+
+# Local source images; generated WebP files must remain versioned.
+# Existing tracked source images remain tracked.
+/public/background/**/*.[pP][nN][gG]
+/public/background/**/*.[jJ][pP][gG]
+/public/background/**/*.[jJ][pP][eE][gG]
+/public/avatar/**/*.[pP][nN][gG]
+/public/avatar/**/*.[jJ][pP][gG]
+/public/avatar/**/*.[jJ][pP][eE][gG]
+/public/papers/**/*.[pP][nN][gG]
+/public/papers/**/*.[jJ][pP][gG]
+/public/papers/**/*.[jJ][pP][eE][gG]
+
 # Next.js
 /.next/
 /out/
@@ -44,3 +66,17 @@ next-env.d.ts
 Thumbs.db
 
 .claude/
+
+# Preserve previously tracked source originals when migrating asset folders.
+!/public/background/generated-image-1763714496466-2.png
+!/public/background/my-1.jpg
+!/public/background/my-2.jpg
+!/public/background/my-3.jpg
+!/public/background/my-4.jpg
+!/public/background/my-5.jpg
+!/public/avatar/my-66.png
+!/public/background/scu-1.jpg
+!/public/background/scu-2.jpg
+!/public/background/scu-3.jpg
+!/public/background/scu-4.jpg
+!/public/background/scu-5.jpg
