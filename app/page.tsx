@@ -369,7 +369,7 @@ function Hero() {
         </p>
         <div className="relative inline-flex items-center gap-3 sm:gap-5">
           {socialLinks.map((social, index) => (
-            <div key={social.label} className="group">
+            <div key={social.label} className="group relative">
               <a href={social.href} target="_blank" rel="noopener noreferrer"
                 aria-label={social.label}
                 aria-describedby={`hero-social-link-${index}`}
@@ -377,7 +377,7 @@ function Hero() {
                 <social.icon className="h-5 w-5" />
               </a>
               <span id={`hero-social-link-${index}`} role="tooltip"
-                className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 hidden w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 whitespace-normal break-all rounded-lg bg-slate-900 px-3 py-2 text-center text-xs leading-5 text-white shadow-lg group-hover:block group-focus-within:block">
+                className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 hidden w-max max-w-[min(28rem,calc(100vw-12.5rem))] -translate-x-1/2 whitespace-normal break-all rounded-lg bg-slate-900 px-3 py-2 text-center text-xs leading-5 text-white shadow-lg group-hover:block group-focus-within:block sm:max-w-[min(28rem,calc(100vw-14rem))]">
                 {social.href}
               </span>
             </div>
